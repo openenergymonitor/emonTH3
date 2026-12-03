@@ -24,25 +24,26 @@ Every emonTH3 is factory-programmed with a `1 KB` UART serial bootloader ([bootl
 
 ### 1. Connect the USB-to-UART Programmer
 
-Connect a `3.3 V` logic-level USB-to-UART adapter to the 5-pin header `J4` (bottom-right of PCB):
+Connect a `3.3 V` logic-level USB-to-UART adapter (such as the standard 6-pin OpenEnergyMonitor / FTDI programmer) to the 6-pin header `J7` (bottom-right of PCB, aligning `GND` on the programmer with `⏚` at the top of `J7`):
 
-| `J4` Pin | Silkscreen | Programmer Connection |
+| `J7` Pin | Silkscreen | Programmer Connection |
 |---|---|---|
-| 1 (Bottom) | `Tx` | Programmer `RX` |
-| 2 | `Rx` | Programmer `TX` |
-| 3 | `⏚` | Programmer `GND` |
-| 4 | `G0` | *(Leave unconnected)* |
-| 5 (Top) | `G1` | *(Leave unconnected — shared with `BOOT` button)* |
+| 1 (Bottom, square pad) | — | *(Unconnected / NC)* |
+| 2 | `Tx` | Programmer `RX` (`RXD`) |
+| 3 | `Rx` | Programmer `TX` (`TXD`) |
+| 4 | — | *(Unconnected / NC — `VCC` not connected)* |
+| 5 | — | *(Unconnected / NC)* |
+| 6 (Top) | `⏚` | Programmer `GND` |
 
 ```{important}
-`J4` does **not** supply power to the emonTH3. Ensure `2 × AAA` batteries or an external `5 V DC` supply on `J1` are connected while updating firmware.
+`J7` intentionally leaves the `VCC` pin unconnected so a USB programmer does not conflict with the battery/boost rail. Keep `2 × AAA` batteries installed (or an external supply fitted) while updating firmware.
 ```
 
 ### 2. Enter Bootloader Mode
 
-1. Press and hold the **`BOOT`** tactile button (`SW2`, next to `J4`).
+1. Press and hold the **`BOOT`** tactile button (`SW2`, next to `J7`).
 2. While holding `BOOT`, power on the emonTH3 (or press and release the **`RESET`** button `SW3` at the bottom edge of the PCB).
-3. Release `BOOT`. The **`STATUS`** LED (`D1`) will **blink rapidly** to confirm the device is waiting in the serial bootloader.
+3. Release `BOOT`. The **`STAT`** LED (`D1`) will **blink rapidly** to confirm the device is waiting in the serial bootloader.
 
 ### 3. Upload the Binary
 
@@ -108,9 +109,9 @@ pip3 install -r requirements.txt
 
 ---
 
-## SWD Programming & Debugging (`J2`)
+## SWD Programming & Debugging (`J2`, Unpopulated)
 
-For bare-chip recovery, flashing the bootloader itself, or hardware debugging, a standard **10-pin 1.27 mm ARM Cortex-M SWD** header (`J2`) is fitted near the bottom of the PCB:
+For bare-chip recovery, flashing the bootloader itself, or hardware debugging, a standard **10-pin 1.27 mm ARM Cortex-M SWD** SMD footprint (`J2`, `DNP` by default) is provided near the bottom of the PCB:
 
 - Bootloader images and fuse protection hex files are included in `emonth3/firmware/assets/`:
   - `assets/saml10BL.hex` — UART serial bootloader

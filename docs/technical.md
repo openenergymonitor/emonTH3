@@ -22,8 +22,9 @@ The emonTH2 achieved multi-year battery life on `2 × AA` cells using an ATmega3
    - **`DS18B20` 1-Wire (`PWR_EXT`, `PA04`)**: Powered only during boot discovery and during the `800 ms` 12-bit conversion/read window, then switched off.
    - **CO₂ Expansion (`EXT_EN`, `PA24`)**: Power-cyclable `SCD41` / `SCD43` modules are turned off between samples (default `600 s`), while the `STCC4` is placed in I²C sleep mode (`0x3650`) between reports.
 
-4. **External 5 V Power Path (`U7` + `Q1`)**:
-   - When `5 V DC` is applied to `J1` (`5V`), the `AP2112K-3.3` LDO (`U7`) regulates `3.3 V`, `D3` illuminates, and the `FDN306P` P-MOSFET (`Q1`) cuts off `+BATT` so batteries are neither discharged nor back-fed. `PA27` (`5V_EXT_SENSE`) monitors external `5 V` presence via a `470 kΩ` resistor divider (`R2`, `R14`, `R15`).
+4. **Optional External 5 V Power Path (`U7` + `D2`, DNP on `v1.3`)**:
+   - Standard `v1.3` boards are built for battery operation with the 5-way screw terminal `J5` (`U7`, `D2`, `D3`, `J1`, and sense divider `R2`/`R14`/`R15` are marked `DNP`).
+   - When populated, `5 V DC` applied to `J1` (`5V`) feeds the `AP2112K-3.3` LDO (`U7`), illuminates Red LED `D3`, and supplies `+BATT` through Schottky diode `D2` without backfeeding the `5 V` rail from the batteries (or backfeeding the `5 V` regulator when on battery), while `PA27` (`5V_EXT_SENSE`) monitors external `5 V` presence.
 
 ---
 
@@ -43,7 +44,7 @@ At each `RTC` wake interval (`EVT_WAKE_TIMER`, default `55 s`), the firmware exe
 4. **Data Transmission**:
    - **Serial** (if `c1`): Format JSON or Key:Value string and transmit via `DMAC` channel 0 (`IDLE` sleep while DMA completes).
    - **RFM69** (if `w1`): Enable `SERCOM1` (`SPI` at `4 MHz`), pack `PackedData_1Ext_t` (`14 B`) or `PackedData_4Ext_t` (`20 B`), perform CSMA RSSI check, transmit AES-128 encrypted LowPowerLabs packet, return `RFM69W` to retention sleep, and disable `SPI`.
-5. **Startup LED Indication**: Flash `STATUS` LED (`D1`) for `500 ms` on the first 5 transmissions only.
+5. **Startup LED Indication**: Flash Red `STAT` LED (`D1`) for `500 ms` on the first 5 transmissions only.
 6. **Return to Sleep**: Disable `TPS61291` boost (`regDisable()` → Bypass mode) and re-enter `STANDBY` sleep until the next `RTC` event (or pulse / `SCD4x` interrupt).
 
 ---
@@ -60,7 +61,7 @@ At each `RTC` wake interval (`EVT_WAKE_TIMER`, default `55 s`), the firmware exe
 | `PORT` | — | GPIO & Pull Control | Switches, LED, power enables, 1-Wire |
 | `SERCOM0` | `SERCOM_I2CM` | I²C Host (`400 kHz`) | `HDC2010` (`0x40`) + CO₂ expansion (`J6`) |
 | `SERCOM1` | `SERCOM_SPI` | SPI Host (`4 MHz`, Mode 0) | `RFM69W` radio module |
-| `SERCOM2` | `SERCOM_UART` | UART (`115200 8N1`, Alt mux) | Configuration CLI & serial data output (`J4`) |
+| `SERCOM2` | `SERCOM_UART` | UART (`115200 8N1`, Alt mux) | Configuration CLI & serial data output (`J7`) |
 | `TC0` | `TIMER_LP` | 16-bit Timer (`1.024 kHz`) | Low-power sleep delays (`>= 75 ms`) & boot LED PWM |
 | `TC1` | `TIMER_PULSE` | 16-bit Timer (`1.024 kHz`) | Pulse minimum period / debounce mask window |
 | `TC2` | `TIMER_DELAY` | 16-bit Timer (`8 µs` res) | Microsecond & RFM69 CSMA timeout delays |
@@ -74,23 +75,23 @@ At each `RTC` wake interval (`EVT_WAKE_TIMER`, default `55 s`), the firmware exe
 | `PA01` | *(Unused)* | Input with internal pull-down |
 | `PA02` | `+BATT` (`AIN0`) | Battery voltage ADC input |
 | `PA03` | `PULSE` | Screw terminal `P` pulse input (`EIC` `EXTINT[3]`) |
-| `PA04` | `PWR_EXT` | Switched `3.3 V` power for 1-Wire `DS18B20` (`J1` pin 1) |
-| `PA05` | `ONEWIRE` | 1-Wire data bus (`J1` pin 2, `4.7 kΩ` pull-up `R6` to `PWR_EXT`) |
+| `PA04` | `PWR_EXT` | Switched `3.3 V` power for 1-Wire `DS18B20` (`J5` pin 1) |
+| `PA05` | `ONEWIRE` | 1-Wire data bus (`J5` pin 2, `4.7 kΩ` pull-up `R6` to `PWR_EXT`) |
 | `PA06` | `NODE_ID0` | DIP switch `SW1` bit 0 (active LOW with internal pull-up) |
 | `PA07` | `NODE_ID1` | DIP switch `SW1` bit 1 (active LOW with internal pull-up) |
-| `PA08` | `UART_TX` | `SERCOM2` PAD0 → `J4` pin 1 (`Tx`) |
-| `PA09` | `UART_RX` | `SERCOM2` PAD1 → `J4` pin 2 (`Rx`, `100 kΩ` pull-up `R11`) |
-| `PA10` | `GPIO1` | Expansion GPIO → `J4` pin 4 (`G0` silkscreen) |
-| `PA11` | `GPIO0` | Expansion GPIO / `BOOT` button (`SW2`) → `J4` pin 5 (`G1` silkscreen) |
-| `PA14` | `LED` | `STATUS` LED `D1` (active HIGH via `1 kΩ` `R7`) |
-| `PA15` | `RFM_IRQ` | `RFM69W` `DIO0` interrupt (with `1 kΩ` `R9` / `470 kΩ` `R3`) |
+| `PA08` | `UART_TX` | `SERCOM2` PAD0 → `J7` pin 2 (`Tx`) |
+| `PA09` | `UART_RX` | `SERCOM2` PAD1 → `J7` pin 3 (`Rx`, `R11` `100 kΩ` pull-up footprint `DNP`) |
+| `PA10` | *(Unused)* | Unconnected on `v1.3` |
+| `PA11` | `GPIO0` | `BOOT` pushbutton (`SW2`, active LOW) |
+| `PA14` | `LED` | Red `STAT` LED `D1` (active HIGH via `1 kΩ` `R7`) |
+| `PA15` | `RFM_IRQ` | `RFM69W` `DIO0` interrupt (`1 kΩ` `R9`; `470 kΩ` `R3` `DNP`) |
 | `PA16` | `MOSI` | `SERCOM1` SPI MOSI → `RFM69W` |
 | `PA17` | `~SS` | `SERCOM1` SPI chip select → `RFM69W` |
 | `PA18` | `MISO` | `SERCOM1` SPI MISO → `RFM69W` |
 | `PA19` | `SCK` | `SERCOM1` SPI SCK → `RFM69W` |
 | `PA22` | `I2C_SDA` | `SERCOM0` I²C SDA (`4.7 kΩ` `R4`) → `HDC2010` & `J6` |
 | `PA23` | `I2C_SCL` | `SERCOM0` I²C SCL (`4.7 kΩ` `R5`) → `HDC2010` & `J6` |
-| `PA24` | `EXT_EN` | I²C expansion enable (`1 kΩ` `R1`, `470 kΩ` pull-down `R8`) → `J6` pin 1 |
+| `PA24` | `EXT_EN` | I²C expansion enable (`1 kΩ` `R1`; `470 kΩ` `R8` `DNP`) → `J6` pin 1 |
 | `PA25` | `HDC_DRDY` | `HDC2010` `DRDY/INT` (`EIC` `EXTINT[4]`) |
 | `PA27` | `5V_EXT_SENSE` | External `5 V` presence sense |
 | `PA30` | `SWDCLK` | ARM SWD clock (`J2` pin 4) |
@@ -101,13 +102,14 @@ At each `RTC` wake interval (`EVT_WAKE_TIMER`, default `55 s`), the firmware exe
 - **`TP1`**: `+3V3` regulated/bypass rail (`V_+` pad)
 - **`TP2`**: `GND` (`⏚` pad)
 - **`TP3`**: `+BATT` battery voltage (`V_B` pad)
-- **`J3`** *(unpopulated)*: 3-pin `2.54 mm` battery header (`GND`, `+BATT`, `+BATT`)
+- **`J2`** *(DNP)*: 10-pin `1.27 mm` ARM SWD debug/programming footprint (`VTref`, `SWDIO`, `GND`, `SWDCLK`, `RESET`)
+- **`J3`** *(DNP)*: 3-pin `2.54 mm` battery header (`GND`, `+BATT`, `+BATT`)
 
 ---
 
 ## RFM69 Radio & Packet Format
 
-The `RFM69W` radio is configured by `src/periph_rfm69.c` for LowPowerLabs interoperability:
+The `RFM69W` radio (with `L2 = 15 nH`, `C5 = 10 pF` matching network to the `ANT-433-HETH` helical antenna) is configured by `src/periph_rfm69.c` for LowPowerLabs interoperability:
 
 - **Modulation**: FSK, no shaping (`DataModul = 0x00`)
 - **Bitrate**: `55,555 bps`
@@ -148,7 +150,7 @@ Raw `DS18B20` readings (`1/16 °C` fixed point) map to the following OpenEnergyM
 
 ## Schematic & Mechanical Dimensions
 
-- **PCB Dimensions (Rev 1.1)**: `76.5 mm × 79.0 mm`
+- **PCB Dimensions (`v1.3`)**: `76.5 mm × 79.0 mm`
 - **Mounting Holes**:
   - `H1–H4`: `3.2 mm` (`M3`) on `68.5 mm` horizontal × `45.0 mm` / `29.0 mm` vertical grid
   - `H5`: `2.7 mm` (`M2.5`) center-lower mounting hole

@@ -1,8 +1,8 @@
 # Install
 
-Data from the emonTH3 is transmitted via wireless RF (`433.92 MHz` default, LowPowerLabs format) to an emonPi / emonBase web-connected base-station for logging, processing, and graphing in Emoncms.
+Data from the emonTH3 is transmitted via wireless RF (`433.92 MHz` default, LowPowerLabs format) to an emonPi / emonHP web-connected base-station for logging, processing, and graphing in Emoncms.
 
-With `2 × AAA` batteries fitted (or `5 V DC` connected) and a matching `emonhub.conf` node decoder configured on your emonPi / emonBase, the emonTH3 begins reporting automatically every **55 seconds**.
+With `2 × AAA` batteries fitted and a matching `emonhub.conf` node decoder configured on your emonPi / emonHP he emonTH3 begins reporting automatically every **55 seconds**.
 
 ![emonTH3 PCB](img/emonth3.png)
 
@@ -11,17 +11,14 @@ With `2 × AAA` batteries fitted (or `5 V DC` connected) and a matching `emonhub
 ### 1. Power Up
 
 - Insert **2 × AAA** batteries into the onboard battery holder (`BT1`), observing the `+` and `-` polarity markings.
-- Alternatively, connect a regulated **5 V DC** supply to the `5V` and `⏚` (GND) terminals on the 6-way screw terminal block (`J1`).
-  - When `5 V` is connected, the onboard `5V` LED (`D3`) illuminates.
-  - An onboard `AP2112K-3.3` LDO (`U7`) and `FDN306P` P-MOSFET (`Q1`) isolate the battery rail so the batteries are neither drained nor back-fed while `5 V` is supplied.
 
 ```{warning}
-Only apply `5 V DC` to the `5V` screw terminal (`J1` bottom terminal). Never connect `5 V` to either of the `3V3` terminals, as this will damage the microcontroller, radio, and sensors.
+Never connect `5 V` to either of the `3V3` terminals on `J5`, as this will damage the microcontroller, radio, and sensors.
 ```
 
-### 2. Indicator LED (`STATUS`)
+### 2. Indicator LED (`STAT`)
 
-The onboard `STATUS` LED (`D1`) provides visual feedback at boot and during initial transmissions:
+The onboard Red `STAT` LED (`D1`) provides visual feedback at boot and during initial transmissions:
 
 - **Startup configuration window (5 s)**: Smoothly pulses (breathes) for 5 seconds immediately after power-on or reset while waiting for serial configuration input.
 - **Configuration mode**: Remains **solid ON** while inside the serial configuration menu.
@@ -41,11 +38,13 @@ On your emonPi / emonBase, ensure `emonhub.conf` includes a node decoder matchin
 **Important difference from emonTH2:** The emonTH3 packet adds a `co2` field at the end and scales both `external temperature` and `battery` to `0.01` (instead of `0.1`). Make sure you use the emonTH3 decoder below rather than an emonTH2 decoder.
 ```
 
-**Default decoder (0 or 1 external temperature sensor, e.g. Node ID 27 or 30):**
+**Note: after running Admin > Full Update on the emonPi / emonTH the emonHub node decoder for the emonTH3 should be automatically installed.**
+
+**Default decoder (0 or 1 external temperature sensor, e.g. Node ID 30):**
 
 ```ini
-[[27]]
-    nodename = emonth3_27
+[[30]]
+    nodename = emonth3_30
     [[[rx]]]
         names = temperature, external temperature, humidity, battery, pulsecount, co2
         datacodes = h, h, h, h, L, h
@@ -69,9 +68,27 @@ On your emonPi / emonBase, ensure `emonhub.conf` includes a node decoder matchin
 The emonTH3 transmits every **55 seconds** by default (configurable via `d<n>`). When creating Feeds in Emoncms, select a **60 s** feed interval (or an interval matching your configured report period). See [Log Locally](../emoncms/intro-rpi.md) and [Remote Logging](../emoncms/intro-remote.md) for Emoncms setup details.
 ```
 
-```{note}
-By default, emonTH3 transmits on **433.92 MHz** using the **LowPowerLabs** RFM69 format (compatible with emonPi2, emonPi3, and LowPowerLabs emonBase/emonPi receivers). If you are using an older **433.00 MHz** LowPowerLabs receiver, switch the frequency to `433.00 MHz` using the serial command `x1` (see [Configuration](configuration.md)).
+#### Frequency 
+
+The emonTH3 transmits on **433.92 MHz** using the **LowPowerLabs** RFM69 format (compatible with emonPi2, emonPi3 and emonHP). We were previously using `433.0Mhz` which is out of band for ISM.
+
+The emonHub configuration on the receiver will need to be updated to receive on `433.92Mhz`, by adding `freqBand = 49` to the `[[SPI]]` section. See example:
+
 ```
+    [[SPI]]
+        Type = EmonHubRFM69LPLInterfacer
+        [[[init_settings]]]
+            nodeid = 5
+            networkID = 210
+            resetPin = 24     # remove line if hardware is emonBase RFM69 SPI
+            selPin = 16       # remove line or change to selPin = 26 if hardware is emonBase RFM69 SPI
+            freqBand = 49    # 49 = 433.92 MHz (new frequency) change to 43 = 433 MHz for legacy
+        [[[runtimesettings]]]
+            pubchannels = ToEmonCMS,
+```
+Run Admin > Full update to pull in the latest emonHub changes that support 433.92Mhz
+
+Changing from `433.0Mhz` to `433.92Mhz` will result in older emonTH2 units running the factory firmware being unable to communicate with the emonPi / emonBase. We have emonTH2 firmware available that will work on `433.92Mhz`. 
 
 ---
 
@@ -98,9 +115,9 @@ If you are using more than 4 emonTH3 units (or want a custom Node ID between `1`
 
 ---
 
-## Screw Terminal Pinout (`J1`)
+## Screw Terminal Pinout
 
-The 6-way `3.5 mm` screw terminal block (`J1`) on the left edge of the PCB provides all external wiring connections (listed from **top to bottom**):
+The 5-way `3.5 mm` screw terminal block (`J5`) on the left edge of the PCB provides all external sensor and pulse connections (listed from **top to bottom**):
 
 | Pin | Silkscreen Label | Signal | Function |
 |-----|------------------|--------|----------|
@@ -108,8 +125,9 @@ The 6-way `3.5 mm` screw terminal block (`J1`) on the left edge of the PCB provi
 | 2 | `1W` | `ONEWIRE` (`PA05`) | 1-Wire data bus (includes onboard `4.7 kΩ` pull-up to `PWR_EXT`) |
 | 3 | `⏚` | `GND` | Ground |
 | 4 | `P` | `PULSE` (`PA03`) | Digital pulse counting input |
-| 5 | `3V3` | `+3V3` | **Continuous** regulated `3.3 V` supply (e.g. for optical pulse sensor) |
-| 6 (Bottom) | `5V` | `+5V` | Optional external `5 V DC` power input |
+| 5 (Bottom) | `3V3` | `+3V3` | **Continuous** regulated `3.3 V` supply (e.g. for optical pulse sensor) |
+
+*(Note: A 6th `5V` silkscreen marking appears below `J5` for the optional `DNP` 6-way terminal `J1` footprint.)*
 
 ---
 
@@ -119,7 +137,7 @@ The emonTH3 natively supports **0, 1, or 4** external `DS18B20` 1-Wire temperatu
 
 ### Wiring
 
-Connect the `DS18B20` sensor(s) to the top three terminals of `J1`:
+Connect the `DS18B20` sensor(s) to the top three terminals of `J5`:
 
 - **Red (`VCC`)**: Pin 1 — `3V3` (top terminal, switched `PWR_EXT` rail)
 - **White / Yellow (`DATA`)**: Pin 2 — `1W` (no external pull-up resistor needed; `R6` `4.7 kΩ` is fitted on-board)
@@ -154,7 +172,7 @@ Unlike the emonTH2, pulse counting is **disabled by default** on the emonTH3. Yo
 
 ### Optical LED Pulse Sensor Wiring
 
-Remove the RJ45 plug from the OpenEnergyMonitor Optical LED Pulse Sensor and strip back the outer sheath to expose the three wires, then connect to `J1`:
+Remove the RJ45 plug from the OpenEnergyMonitor Optical LED Pulse Sensor and strip back the outer sheath to expose the three wires, then connect to `J5`:
 
 - **Red (`VCC`)**: Pin 5 — `3V3` (lower continuous `3.3 V` terminal)
 - **Black (`GND`)**: Pin 3 — `⏚` (`GND`)
@@ -203,7 +221,7 @@ The emonTH3 includes a 5-pin `2.54 mm` I²C expansion header (`J6`) for plugging
 - **Sensirion `SCD40` / `SCD41` / `SCD43`** (`I2C` address `0x62`):
   - Auto-detected at boot.
   - `SCD41` and `SCD43` are power-cycled via `EN` (`EXT_EN`) and sampled on the configurable `scd4x_period` (default `600 s` / 10 minutes) to preserve battery life.
-  - `SCD40` does not support power-cycled single-shot operation and remains powered continuously in periodic mode (recommended only when powered via `5 V DC`).
+  - `SCD40` does not support power-cycled single-shot operation and remains powered continuously in periodic mode (recommended only when externally powered).
 
 ```{important}
 **Board Orientation:** When fitting the CO₂ add-on board into `J6`, orient the CO₂ module **upwards towards the helical antenna** (`AE1`), away from the `HDC2010` sensor below `J6`.

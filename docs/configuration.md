@@ -1,25 +1,26 @@
 # Configuration
 
-- Battery operation (`2 × AAA`) is standard, though `5 V DC` can be supplied via the `5V` screw terminal on `J1`.
-- Transmits internal temperature & humidity (`HDC2010`), optional external `DS18B20` temperature(s), battery voltage, pulse count, and optional CO₂ readings (`STCC4` / `SCD4x`).
-- All runtime settings are configured via the UART serial interface (`J4`) at startup and persisted in non-volatile Data Flash (`NVM`).
+- Battery operation (`2 × AAA`) is standard (with an optional `DNP` footprint for `5 V DC` via `J1`).
+- Transmits readings from internal temperature & humidity (`HDC2010`), optional external `DS18B20` temperature(s), battery voltage, pulse count, and optional CO₂ readings (`STCC4` / `SCD4x`).
+- All runtime settings are configured via the UART serial interface (`J7`) at startup and persisted in non-volatile Data Flash (`NVM`).
 
 ---
 
-## Connecting via Serial (`J4`)
+## Connecting via Serial (`J7`)
 
-Connect a `3.3 V` USB-to-UART adapter to the 5-pin serial/GPIO socket **`J4`** (located at the bottom-right corner of the PCB):
+Connect a `3.3 V` FTDI / USB-to-UART adapter to the 6-pin serial header **`J7`** (located at the bottom-right corner of the PCB; align `GND` on the programmer with `⏚` at the top of `J7`):
 
-| `J4` Pin | Silkscreen | Signal | Connect To |
+| `J7` Pin | Silkscreen | Signal | Connect To |
 |---|---|---|---|
-| 1 (Bottom) | `Tx` | `PA08` (UART TX) | Adapter `RX` |
-| 2 | `Rx` | `PA09` (UART RX) | Adapter `TX` |
-| 3 | `⏚` | `GND` | Adapter `GND` |
-| 4 | `G0` | `PA10` (`GPIO1`) | Unused |
-| 5 (Top) | `G1` | `PA11` (`GPIO0` / `BOOT`) | Unused |
+| 1 (Bottom, square pad) | — | `NC` | Unused |
+| 2 | `Tx` | `PA08` (UART TX) | Adapter `RX` (`RXD`) |
+| 3 | `Rx` | `PA09` (UART RX) | Adapter `TX` (`TXD`) |
+| 4 | — | `NC` | Unused (`VCC` not connected) |
+| 5 | — | `NC` | Unused |
+| 6 (Top) | `⏚` | `GND` | Adapter `GND` |
 
 ```{note}
-**Power while configuring:** `J4` does not include a power pin. Keep `2 × AAA` batteries installed or connect `5 V DC` to `J1` when using the serial console.
+**Power while configuring:** `J7` intentionally leaves `VCC` unconnected so the USB adapter does not conflict with the battery rail. Keep `2 × AAA` batteries installed when using the serial console.
 ```
 
 Open a serial terminal (such as `minicom`, `picocom`, `screen`, or PlatformIO / Arduino Serial Monitor) with:
@@ -32,7 +33,7 @@ Open a serial terminal (such as `minicom`, `picocom`, `screen`, or PlatformIO / 
 
 ## Entering Configuration Mode
 
-At power-on or after pressing the **`RESET`** button (`SW3`), the emonTH3 prints its startup banner (board type, 128-bit unique serial ID, last reset cause, firmware version, and git build info) and pulses the `STATUS` LED (`D1`) for **5 seconds**:
+At power-on or after pressing the **`RESET`** button (`SW3`), the emonTH3 prints its startup banner (board type, 128-bit unique serial ID, last reset cause, firmware version, and git build info) and pulses the `STAT` LED (`D1`) for **5 seconds**:
 
 ```text
 ==== emonTH3 ====
@@ -49,7 +50,7 @@ At power-on or after pressing the **`RESET`** button (`SW3`), the emonTH3 prints
 4....3....2....1....
 ```
 
-Press **any key** within the 5-second window to enter configuration mode (`STATUS` LED turns solid ON). If no key is pressed within 5 seconds, the emonTH3 finishes initializing its radio and sensors and begins normal low-power operation.
+Press **any key** within the 5-second window to enter configuration mode (`STAT` LED turns solid ON). If no key is pressed within 5 seconds, the emonTH3 finishes initializing its radio and sensors and begins normal low-power operation.
 
 ```{note}
 Unlike the emonTH2 (which required `+++`), emonTH3 enters configuration mode on **any** received character during the 5-second boot window. Configuration is only accessible during this startup window; press `RESET` (`SW3`) to re-enter it.
