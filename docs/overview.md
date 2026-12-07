@@ -23,7 +23,7 @@ The emonTH3 is a complete hardware and firmware evolution of the [emonTH2](https
 
 - Wireless temperature, humidity, pulse-counting, and optional CO₂ monitoring node
 - Communicates with emonPi / emonPi2 / emonPi3 / emonBase via RFM69 (`433.92 MHz` default, LowPowerLabs format with AES-128 encryption; `433.00 MHz` compatibility mode available)
-- Multi-year battery life on `2 × AAA` batteries (not included); optional `5 V DC` external power footprint (`DNP` by default on `v1.3`)
+- 5 year+ battery life on `2 × AAA` batteries (reduced to 3 years with Co2 sensor)
 - Up to 4 × emonTH3 units selectable via onboard DIP switches (Node IDs `27–30` by default), or up to 60 nodes (`1–60`) via serial configuration
 - Internal temperature and humidity (`HDC2010`)
 - Support for up to 4 × external `DS18B20` temperature probes on switched 1-Wire power
