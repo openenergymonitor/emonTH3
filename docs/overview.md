@@ -1,3 +1,5 @@
+<a class="btn" href="https://shop.openenergymonitor.com/emonth-temperature-humidity-node/">Buy in Shop</a>
+
 # Overview
 
 The **emonTH3** (_Energy Monitor Temperature Humidity 3_) is an open-source, ultra-low-power, wireless temperature, humidity, pulse-counting, and optional CO₂ monitoring node designed for the [OpenEnergyMonitor](https://openenergymonitor.org) ecosystem.
