@@ -2,13 +2,13 @@
 
 # Overview
 
-The **emonTH3** (_Energy Monitor Temperature Humidity 3_) is an open-source, ultra-low-power, wireless temperature, humidity, pulse-counting, and optional CO₂ monitoring node designed for the [OpenEnergyMonitor](https://openenergymonitor.org) ecosystem.
+The **emonTH3** (_Energy Monitor Temperature Humidity 3_) is an open-source, ultra-low-power wireless temperature, humidity, pulse-counting, and optional CO₂ monitoring node for the [OpenEnergyMonitor](https://openenergymonitor.org) ecosystem.
 
-Data from the emonTH3 is transmitted via sub-GHz wireless RF (`433.92 MHz` default, LowPowerLabs format) to an emonPi / emonHP web-connected base-station for logging, processing, and graphing in Emoncms.
+Data from the emonTH3 is transmitted via wireless RF (`433.92 MHz`, LowPowerLabs format) to an emonPi / emonHP base-station for logging, processing, and graphing in Emoncms.
 
 ![emonTH3 PCB](img/emonth3.png)
 
-The emonTH3 is a complete hardware and firmware evolution of the [emonTH2](https://docs.openenergymonitor.org/emonth2/index.html), built around modern ultra-low-power components to increase battery life, and expand sensor capability without requiring firmware recompilation.
+The emonTH3 is an evolution of the [emonTH2](https://docs.openenergymonitor.org/emonth2/index.html), upgrading to a 32-bit Arm Cortex-M23 MCU, TI `HDC2010` sensor, and a `TPS61291` boost/bypass power architecture to achieve longer battery life on smaller `2 × AAA` batteries while adding CO₂ and multi-sensor support without recompiling firmware.
 
 ## What's New in emonTH3
 
@@ -33,19 +33,19 @@ The emonTH3 is a complete hardware and firmware evolution of the [emonTH2](https
 
 ## Hardware Specifications
 
-| Subsystem | Component / Specification |
+| Subsystem | Specification |
 |---|---|
-| **Microcontroller** | Microchip `ATSAML10E15A-MUT` (Arm Cortex-M23 @ `8 MHz`, `32 KB` Flash with `1 KB` bootloader, `4 KB` SRAM, `2 KB` Data Flash) |
-| **Internal T/H Sensor** | Texas Instruments `HDC2010` (`I2C` addr `0x40`, `DRDY` interrupt, 16-bit raw resolution, reported in `0.1 °C` / `0.1 %RH`) |
-| **External Temperature** | Up to 4 × `DS18B20` on switched 1-Wire bus (`-55 °C` to `+125 °C`, 12-bit conversion, onboard `4.7 kΩ` pull-up) |
-| **Optional CO₂ Expansion** | 5-pin `2.54 mm` header `J6` (`SDA`, `SCL`, `3V3`, `GND`, `EN`), supporting Sensirion `SEK-STCC4` (`0x64`) and `SCD40` / `SCD41` / `SCD43` (`0x62`) |
-| **Pulse Input** | Interrupt-driven digital input (`PA03`) with configurable internal pull-down / pull-up / none and `0–255 ms` minimum pulse period |
-| **RF Radio** | HopeRF `RFM69W` with `ANT-433-HETH` helical antenna, LowPowerLabs format, `433.92 MHz` 
-| **Power Supply** | `2 × AAA` batteries (`BT1`, Keystone `2468`) via `TPS61291` `3.3 V` boost/bypass converter
-| **Serial & Debug** | 6-pin `2.54 mm` FTDI-compatible UART header `J7` (`115200 8N1`) 
-| **Dimensions & Enclosure** | PCB `76.5 × 79.0 mm` (`v1.3`); Camden Boss `CBRS01VBK` vented room sensor enclosure (`86 × 86 × 25.5 mm`) |
+| **Microcontroller** | Microchip `ATSAML10E15A-MUT` (Arm Cortex-M23 @ `8 MHz`, `32 KB` Flash, `4 KB` SRAM, `2 KB` Data Flash) |
+| **Internal T/H Sensor** | TI `HDC2010` (`I2C` `0x40`, reported in `0.1 °C` / `0.1 %RH`) |
+| **External Temperature** | Up to 4 × `DS18B20` on switched 1-Wire bus (`-55 °C` to `+125 °C`, onboard `4.7 kΩ` pull-up) |
+| **Optional CO₂ Expansion** | 5-pin `2.54 mm` header `J6` supporting Sensirion `SEK-STCC4` (`0x64`) and `SCD40` / `SCD41` / `SCD43` (`0x62`) |
+| **Pulse Input** | Digital interrupt input (`PA03`) with configurable pull-up/pull-down/none and `0–255 ms` debounce |
+| **RF Radio** | HopeRF `RFM69W` + `ANT-433-HETH` helical antenna, LowPowerLabs format, `433.92 MHz` |
+| **Power Supply** | `2 × AAA` batteries (`BT1`) via `TPS61291` `3.3 V` boost/bypass converter |
+| **Serial Interface** | 6-pin `2.54 mm` FTDI-compatible UART header `J7` (`115200 8N1`) |
+| **Dimensions & Enclosure** | PCB `76.5 × 79.0 mm` (`v1.3`); Camden Boss `CBRS01VBK` vented enclosure (`86 × 86 × 25.5 mm`) |
 
-## PCB Layout & Floorplan
+## PCB Floorplan
 
 ![emonTH3 PCB Floorplan](img/emonth3_floorplan.png)
 
