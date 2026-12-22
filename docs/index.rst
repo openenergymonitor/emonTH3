@@ -8,4 +8,3 @@ emonTH3 User Guide
    Install <install.md>
    Firmware <firmware.md>
    Configuration <configuration.md>
-   Technical <technical.md>
